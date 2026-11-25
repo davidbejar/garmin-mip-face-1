@@ -35,8 +35,8 @@ and run again.
 
 ### Capturing the simulator
 
-The owner granted Screen Recording to the app running Claude Code (2026-11-20),
-so the simulator can be captured directly. Capture **only its window**: a
+The app running Claude Code has Screen Recording permission, so the
+simulator can be captured directly. Capture **only its window**: a
 full-screen `screencapture` picks up any window lying over the simulator (the
 terminal is translucent and bleeds into the face).
 
