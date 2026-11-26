@@ -4,8 +4,9 @@ import Toybox.Math;
 import Toybox.WatchUi;
 
 //! Hours and minutes (design/spec.md §2 row 5) in the time font chosen in the
-//! settings, with rubber duck mode. Owner's choices of 2026-11-20; the previews
-//! they were picked from are rendered by tools/preview.
+//! settings, with rubber duck and snowman modes. Owner's choices of 2026-11-20
+//! (fonts, duck) and 2026-11-26 (snowman S4); the previews they were picked
+//! from are rendered by tools/preview.
 //!
 //! - Classic, Bold, Handwritten: bitmap fonts (tools/make_fonts.py). Only the
 //!   chosen one is loaded.
@@ -13,6 +14,8 @@ import Toybox.WatchUi;
 //! - Dot matrix: 5x7 grid of round anti-aliased dots, drawn with fillCircle.
 //! - Rubber duck mode: every 2 becomes a yellow rubber duck with an orange beak,
 //!   outlined in the text colour, as tall as the digits and no wider than the 2.
+//! - Snowman mode: every 8 becomes an ice-blue snowman in a top hat with a red
+//!   band, outlined in the text colour, as tall as the digits and no wider than the 8.
 //!
 //! Every style fits the box the classic time uses: digits at most 47 px tall
 //! and the widest time at most 127 px wide, so the week number and seconds to
@@ -37,8 +40,12 @@ class TimeDisplay {
     // Kalam: 44 px, its glyphs narrowed to fit the width (owner's choice H2, 2026-11-21).
     private const DIGIT_H = [47.0, 41.0, 47.0, 45.4, 44.0] as Array<Float>;
     // The duck sits 1 px inside the 2's box on the left (2 px for Kalam, whose
-    // 1 leans into the next glyph), so it never touches its neighbour.
+    // 1 leans into the next glyph), so it never touches its neighbour. The
+    // snowman uses the same insets.
     private const DUCK_INSET = [1.0, 1.0, 1.0, 1.0, 2.0] as Array<Float>;
+    // The 8's ink box (xoffset, width) in the bitmap fonts, for the snowman.
+    private const EIGHT_XOFF = [2.0, 1.0, 0.0, 0.0, 3.0] as Array<Float>;
+    private const EIGHT_W = [24.0, 27.0, 0.0, 0.0, 26.0] as Array<Float>;
 
     // LCD: digit cell width, stroke, gap between segments, slant, cell pitch, colon cell.
     private const SEG_W = 23.0;
@@ -87,6 +94,17 @@ class TimeDisplay {
     private const DUCK_YELLOW = 0xFFFF00;
     private const DUCK_ORANGE = 0xFF5500;
 
+    // Snowman (option S4, tools/preview/snowman.py): same unit coordinates as
+    // the duck, across the 8's box. Two balls, a top hat with a red band, a
+    // carrot nose, two eyes and three buttons.
+    private const SNOW_OUTLINE = 2.0;    // px, in the text colour: the body is nearly white
+    private const SNOW_HEAD_R = 0.30;    // head radius; shrinks in steps of 0.01 if the cell is short
+    private const SNOW_HAT_MAX = 0.46;   // hat height above the head
+    private const SNOW_OVERLAP = 0.10;   // head sinks into the body
+    private const SNOW_BALL_N = 24;      // points per ball polygon (fillPolygon allows 64)
+    private const SNOW_ICE = 0xAAFFFF;
+    private const SNOW_RED = 0xFF0000;   // hat band: the owner kept the warning red here (2026-11-26)
+
     // ---- State ----
 
     private var _style as Number = Settings.TIME_CLASSIC;
@@ -124,6 +142,24 @@ class TimeDisplay {
     private var _duckHead as Array<Float> = [0.0, 0.0, 0.0, 0.0];   // x, y, r, outlined r
     private var _duckEye as Array<Float> = [0.0, 0.0, 0.0];
 
+    // Snowman templates, in px relative to the snowman's left edge on the
+    // baseline. Built only while snowman mode is on.
+    private var _snowman as Boolean = false;
+    private var _snowDx as Float = 0.0;        // glyph origin (or cell left) to snowman left
+    // Balls as flat x, y lists: 24 points each, cheaper than 24 point objects.
+    private var _snowBall as Array<Float> = [] as Array<Float>;
+    private var _snowBallOut as Array<Float> = [] as Array<Float>;
+    private var _snowHead as Array<Float> = [0.0, 0.0, 0.0, 0.0];   // x, y, r, outlined r
+    private var _snowHat as Array<Array<Array<Float>>> = [] as Array<Array<Array<Float>>>;   // crown, brim (outlined)
+    private var _snowBand as Array<Array<Float>> = [] as Array<Array<Float>>;
+    private var _snowNose as Array<Array<Float>> = [] as Array<Array<Float>>;
+    private var _snowNoseOut as Array<Array<Float>> = [] as Array<Array<Float>>;
+    private var _snowDots as Array<Array<Float>> = [] as Array<Array<Float>>;   // 2 eyes, then 3 buttons: x, y
+    private var _snowEyeR as Float = 0.0;
+    private var _snowDotR as Float = 0.0;      // buttons
+    private var _p3 as Array<Array<Float>>? = null;
+    private var _pBall as Array<Array<Float>>? = null;
+
     // Scratch point arrays, refilled before each fillPolygon.
     private var _p4 as Array<Array<Float>>;
     private var _p5 as Array<Array<Float>>;
@@ -137,12 +173,13 @@ class TimeDisplay {
         _p12 = points(12);
     }
 
-    //! Applies the time-font and rubber-duck settings at the given scale.
+    //! Applies the time-font, rubber-duck and snowman settings at the given scale.
     //! Called from onLayout() (with its dc, to measure the font) and when a
     //! setting changes (dc null: measured on the next layout), never from onUpdate().
-    function configure(dc as Dc?, style as Number, duck as Boolean, sx as Float, sy as Float, aa as Boolean) as Void {
+    function configure(dc as Dc?, style as Number, duck as Boolean, snowman as Boolean, sx as Float, sy as Float, aa as Boolean) as Void {
         _style = style;
         _duck = duck;
+        _snowman = snowman;
         _sx = sx;
         _sy = sy;
         _aa = aa;
@@ -174,6 +211,11 @@ class TimeDisplay {
         }
         if (duck) {
             buildDuck();
+        }
+        if (snowman) {
+            buildSnowman();
+        } else {
+            releaseSnowman();
         }
     }
 
@@ -248,22 +290,24 @@ class TimeDisplay {
         } else {
             var font = _font as FontResource;
             for (var i = 0; i < 4; i++) {
-                if (!(_duck && _digits[i] == 2)) {
+                if (!replaced(_digits[i])) {
                     dc.drawText(round(_x[i]), _fontTop, font, _digits[i], Graphics.TEXT_JUSTIFY_LEFT);
                 }
             }
             dc.drawText(round(_colonX), _fontTop, font, ":", Graphics.TEXT_JUSTIFY_LEFT);
         }
 
-        if (_duck) {
+        if (_duck || _snowman) {
             // Smooth edges, except with the hard-edged LCD segments.
             var smooth = _aa && _style != Settings.TIME_LCD;
             if (smooth) {
                 dc.setAntiAlias(true);
             }
             for (var i = 0; i < 4; i++) {
-                if (_digits[i] == 2) {
+                if (_duck && _digits[i] == 2) {
                     drawDuck(dc, _x[i] + _duckDx, ink);
+                } else if (_snowman && _digits[i] == 8) {
+                    drawSnowman(dc, _x[i] + _snowDx, ink);
                 }
             }
             if (smooth) {
@@ -272,13 +316,18 @@ class TimeDisplay {
         }
     }
 
+    //! True if digit d is drawn as a duck or a snowman instead of a glyph.
+    private function replaced(d as Number) as Boolean {
+        return (_duck && d == 2) || (_snowman && d == 8);
+    }
+
     // ---- Drawing ----
 
     private function drawSegments(dc as Dc) as Void {
         var y = _baseY;
         for (var i = 0; i < 4; i++) {
             var d = _digits[i];
-            if (_duck && d == 2) {
+            if (replaced(d)) {
                 continue;
             }
             var mask = SEG_MASK[d];
@@ -303,7 +352,7 @@ class TimeDisplay {
         var top = _baseY - DIGIT_H[_style] * _sy + r;   // first row's dot centres
         for (var i = 0; i < 4; i++) {
             var d = _digits[i];
-            if (_duck && d == 2) {
+            if (replaced(d)) {
                 continue;
             }
             var left = _x[i] + r;
@@ -355,6 +404,48 @@ class TimeDisplay {
         var w = _duckWing;
         dc.drawLine(x + w[0][0], y + w[0][1], x + w[1][0], y + w[1][1]);
         dc.drawLine(x + w[1][0], y + w[1][1], x + w[2][0], y + w[2][1]);
+    }
+
+    //! Body, head, hat, nose, then eyes and buttons; each part outlined in the text colour.
+    private function drawSnowman(dc as Dc, x as Float, ink as Number) as Void {
+        var y = _baseY;
+        var head = _snowHead;
+        var ball = _pBall as Array<Array<Float>>;
+
+        dc.setColor(ink, Graphics.COLOR_TRANSPARENT);
+        fillFlat(dc, _snowBallOut, ball, x, y);
+        dc.setColor(SNOW_ICE, Graphics.COLOR_TRANSPARENT);
+        fillFlat(dc, _snowBall, ball, x, y);
+        dc.setColor(ink, Graphics.COLOR_TRANSPARENT);
+        dc.fillCircle(x + head[0], y + head[1], head[3]);
+        dc.setColor(SNOW_ICE, Graphics.COLOR_TRANSPARENT);
+        dc.fillCircle(x + head[0], y + head[1], head[2]);
+
+        dc.setColor(ink, Graphics.COLOR_TRANSPARENT);
+        for (var k = 0; k < _snowHat.size(); k++) {
+            fillShifted(dc, _snowHat[k], _p4, x, y);
+        }
+        dc.setColor(SNOW_RED, Graphics.COLOR_TRANSPARENT);
+        fillShifted(dc, _snowBand, _p4, x, y);
+
+        var p3 = _p3 as Array<Array<Float>>;
+        dc.setColor(ink, Graphics.COLOR_TRANSPARENT);
+        fillShifted(dc, _snowNoseOut, p3, x, y);
+        dc.setColor(DUCK_ORANGE, Graphics.COLOR_TRANSPARENT);
+        fillShifted(dc, _snowNose, p3, x, y);
+
+        dc.setColor(ink, Graphics.COLOR_TRANSPARENT);
+        for (var k = 0; k < _snowDots.size(); k++) {
+            dc.fillCircle(x + _snowDots[k][0], y + _snowDots[k][1], k < 2 ? _snowEyeR : _snowDotR);
+        }
+    }
+
+    private function fillFlat(dc as Dc, xy as Array<Float>, scratch as Array<Array<Float>>, x as Float, y as Float) as Void {
+        for (var k = 0; k < scratch.size(); k++) {
+            scratch[k][0] = x + xy[2 * k];
+            scratch[k][1] = y + xy[2 * k + 1];
+        }
+        dc.fillPolygon(scratch as Array<Point2D>);
     }
 
     private function fillShifted(dc as Dc, template as Array<Array<Float>>, scratch as Array<Array<Float>>, x as Float, y as Float) as Void {
@@ -509,6 +600,153 @@ class TimeDisplay {
             er = 1.1;
         }
         _duckEye = [eye[0], eye[1], er * _sx];
+    }
+
+    //! The snowman for this style's 8 box (option S4). A port of geometry() and
+    //! draw_snowman() in tools/preview/snowman.py: the snowman, outline
+    //! included, is exactly the digit height; a short cell first shrinks the
+    //! hat, then the head.
+    private function buildSnowman() as Void {
+        var style = _style;
+        var inset = DUCK_INSET[style];
+        var w = 0.0;   // snowman width, spec px
+        if (style == Settings.TIME_LCD) {
+            w = SEG_W - inset;
+            _snowDx = inset * _sx;
+        } else if (style == Settings.TIME_DOTS) {
+            w = 4 * DOT_PX + DOT_D - inset;
+            _snowDx = inset * _sx;
+        } else {
+            w = EIGHT_W[style] - inset;
+            _snowDx = (EIGHT_XOFF[style] + inset) * _sx;
+        }
+        var slant = style == Settings.TIME_LCD ? SEG_SLANT : 0.0;
+        var rh = DIGIT_H[style] / w;
+        var m = SNOW_OUTLINE / w;
+        var avail = rh - 2 * m;
+        var rx = 0.5 - m;
+        var ov = SNOW_OVERLAP;
+
+        var rt = SNOW_HEAD_R;
+        var hat = 0.0;
+        var ry = 0.0;
+        for (var k = 0; k < 40; k++) {
+            rt = SNOW_HEAD_R - 0.01 * k;
+            hat = avail - (2 * rx + 2 * rt - ov);
+            if (hat < 0.20) {
+                hat = 0.20;
+            }
+            if (hat > SNOW_HAT_MAX) {
+                hat = SNOW_HAT_MAX;
+            }
+            ry = (avail - hat - 2 * rt + ov) / 2;
+            if (ry >= 0.85 * rx || rt <= 0.24) {
+                break;
+            }
+        }
+        var cx = 0.5;
+        var cyb = m + ry;
+        var cyh = m + 2 * ry - ov + rt;
+        var ht = cyh + rt;
+        var top = rh - m;
+
+        _snowBall = snowEllipse(cx, cyb, rx, ry, w, slant);
+        _snowBallOut = snowEllipse(cx, cyb, rx + m, ry + m, w, slant);
+        _pBall = points(SNOW_BALL_N);
+        _p3 = points(3);
+
+        var head = duckPoints([cx, cyh] as Array<Float>, w, slant)[0];
+        var hr = rt * w * _sx;
+        _snowHead = [head[0], head[1], hr, hr + SNOW_OUTLINE * _sx];
+
+        // Hat: crown and brim in the text colour, grown by the outline; red band.
+        var bx0 = cx - rt - 0.10;
+        if (bx0 < m) {
+            bx0 = m;
+        }
+        var bx1 = cx + rt + 0.10;
+        if (bx1 > 1 - m) {
+            bx1 = 1 - m;
+        }
+        _snowHat = [
+            snowRect(cx - 0.22 - m, ht - m, cx + 0.22 + m, top + m, w, slant),
+            snowRect(bx0 - m, ht - 0.04 - m, bx1 + m, ht + 0.03 + m, w, slant)
+        ] as Array<Array<Array<Float>>>;
+        _snowBand = snowRect(cx - 0.22, ht + 0.03, cx + 0.22, ht + 0.11, w, slant);
+        // The band is under 2 px tall: on fractional rows anti-aliasing blends it
+        // into the black hat. Snap it to two whole pixel rows so it reads as red.
+        var by0 = Math.floor(_snowBand[0][1] + 0.5).toFloat();
+        _snowBand[0][1] = by0;
+        _snowBand[1][1] = by0;
+        _snowBand[2][1] = by0 - 2 * _sy;
+        _snowBand[3][1] = by0 - 2 * _sy;
+
+        // Eyes clear of the brim, carrot nose just under them, pointing left.
+        var er = 1.3 / w;
+        if (er < 0.06) {
+            er = 0.06;
+        }
+        var ey = cyh + rt * 0.38;
+        var eyMax = ht - 0.08 - m - er - 0.03;
+        if (ey > eyMax) {
+            ey = eyMax;
+        }
+        var ny = cyh + 0.03;
+        if (ny > ey - er - 0.05) {
+            ny = ey - er - 0.05;
+        }
+        var tip = cx - rt - 0.07;
+        if (tip < 0.02) {
+            tip = 0.02;
+        }
+        _snowNose = duckPoints([cx + 0.02, ny, tip, ny - 0.09, cx + 0.02, ny - 0.14] as Array<Float>, w, slant);
+        _snowNoseOut = scaleAboutCentre(_snowNose, 1.25);
+
+        var dots = [
+            cx - rt * 0.42, ey, cx + rt * 0.22, ey,
+            cx, cyb + ry * 0.45, cx, cyb, cx, cyb - ry * 0.45
+        ] as Array<Float>;
+        _snowDots = duckPoints(dots, w, slant);
+        _snowEyeR = er * w * _sx;
+        _snowDotR = _snowEyeR;
+        // Without anti-aliasing (LCD) a 1.5 px button shrinks to a speck. The
+        // eyes stay smaller: at 2 px they run into the hat brim.
+        if (style == Settings.TIME_LCD && _snowDotR < 2.0 * _sx) {
+            _snowDotR = 2.0 * _sx;
+        }
+    }
+
+    //! Frees the snowman's shapes when snowman mode is off.
+    private function releaseSnowman() as Void {
+        _snowBall = [] as Array<Float>;
+        _snowBallOut = [] as Array<Float>;
+        _snowHat = [] as Array<Array<Array<Float>>>;
+        _snowBand = [] as Array<Array<Float>>;
+        _snowNose = [] as Array<Array<Float>>;
+        _snowNoseOut = [] as Array<Array<Float>>;
+        _snowDots = [] as Array<Array<Float>>;
+        _pBall = null;
+        _p3 = null;
+    }
+
+    //! An ellipse in snowman units as a SNOW_BALL_N-point polygon, as a flat
+    //! x, y list in px relative to the snowman's left edge on the baseline.
+    private function snowEllipse(cx as Float, cy as Float, rx as Float, ry as Float, w as Float, slant as Float) as Array<Float> {
+        var n = SNOW_BALL_N;
+        var xy = new Array<Float>[2 * n];
+        for (var k = 0; k < n; k++) {
+            var t = 2 * Math.PI * k / n;
+            var ux = cx + rx * Math.cos(t);
+            var uy = cy + ry * Math.sin(t);
+            xy[2 * k] = ((ux + slant * uy) * w * _sx).toFloat();
+            xy[2 * k + 1] = (-uy * w * _sy).toFloat();
+        }
+        return xy;
+    }
+
+    //! A rectangle in snowman units (x0, y0 bottom-left to x1, y1 top-right).
+    private function snowRect(x0 as Float, y0 as Float, x1 as Float, y1 as Float, w as Float, slant as Float) as Array<Array<Float>> {
+        return duckPoints([x0, y0, x1, y0, x1, y1, x0, y1] as Array<Float>, w, slant);
     }
 
     //! Duck units to px relative to the duck's left edge on the baseline.

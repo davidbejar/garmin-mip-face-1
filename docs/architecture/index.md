@@ -31,7 +31,7 @@ classDiagram
         onPowerBudgetExceeded(info)
     }
     class TimeDisplay {
-        configure(dc, style, duck, sx, sy, aa)
+        configure(dc, style, duck, snowman, sx, sy, aa)
         layout(dc, hour, min)
         draw(dc, ink)
         endX()
@@ -88,7 +88,7 @@ classDiagram
 | `InstrumentPanelApp` | `AppBase` | Entry point. Creates the view and delegate, provides the on-watch settings view and forwards setting changes to the view. |
 | `InstrumentPanelView` | `WatchFace` | Owns layout, cached data, change detection and all drawing except the time digits. About half of the codebase. |
 | `InstrumentPanelDelegate` | `WatchFaceDelegate` | Receives `onPowerBudgetExceeded` and switches the view out of per-second partial updates. |
-| `TimeDisplay` | class | Hours and minutes in five styles plus rubber duck mode: font loading, glyph layout, precomputed polygons, drawing. |
+| `TimeDisplay` | class | Hours and minutes in five styles plus rubber duck and snowman modes: font loading, glyph layout, precomputed polygons, drawing. |
 | `HeartRateGraph` | class | Reads 4 hours of heart-rate history into 24 preallocated buckets and tracks the newest sample. |
 | `SettingsMenu` + delegates | `Menu2` | Two-level on-watch settings menu that writes to `Application.Properties`. |
 | `Icons` | module | Run-length pixel icons, the bolt polygon, the procedural moon and battery. No allocation. |
@@ -119,7 +119,7 @@ sequenceDiagram
     App->>Del: new(view)
     OS->>View: onLayout(dc)
     View->>View: scale spec constants, load fonts
-    View->>Time: configure(dc, style, duck, sx, sy, aa)
+    View->>Time: configure(dc, style, duck, snowman, sx, sy, aa)
     Note over View,Time: shapes and glyph advances precomputed here
     loop every second while awake, every minute while asleep
         OS->>View: onUpdate(dc)

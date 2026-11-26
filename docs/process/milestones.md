@@ -52,6 +52,7 @@ timeline
     20 Nov 2026 : Five time styles, rubber duck mode
                 : Project skills, release build
     21 Nov 2026 : v1.0.0 live on the Connect IQ Store, tagged in git
+    26 Nov 2026 : Snowman mode
 ```
 
 | # | Milestone | Highlights | Memory |
@@ -65,6 +66,7 @@ timeline
 | 7 | Low-power behaviour | Clip-only repaint, metrics-derived clip, 10-minute staleness limit for the HR fallback, power-budget path | 35.5 KB |
 | 8 | Settings | Index-based properties, Garmin Connect + simulator + on-watch `Menu2`, rule-safe colour options | 38.2 KB |
 | — | Time styles and rubber duck | `TimeDisplay`, 7-segment and dot matrix in code, polygon offsetting, preview tooling, project skills | 48.4 KB |
+| — | Snowman mode | Snowman in the 8's box, a preview renderer that draws the time like the watch, flat ball polygons | 52.3 KB |
 
 ## Commits as documentation
 

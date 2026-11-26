@@ -24,9 +24,14 @@ Values are `usedMemory` from `System.getSystemStats()`, logged by the debug buil
 | 8 | Settings: text colour, accent, heart-rate label, on-watch menu | 38.2 | +2.7 |
 | 1.0 | Five time styles + rubber duck mode (default settings) | 48.4 | +10.2 |
 | 1.0 | Worst case: LCD style with ducks | 53.6 | |
+| next | Snowman mode code (default settings, snowman off) | 52.3 | +3.4 |
+| next | Worst case: LCD style with ducks and snowmen | 59.0 | +6.2 |
+
+The two snowman rows are compared with the same settings and pinned time (22:28) built from the previous commit
+(`d77489a`: 48.9 KB with default settings, 52.8 KB for LCD with ducks), so the deltas are like for like.
 
 
-The worst case uses about 42 % of the limit, which leaves room for future features.
+The worst case uses about 47 % of the limit, which leaves room for future features.
 
 ## Techniques
 
@@ -89,6 +94,8 @@ The same rule applies elsewhere:
 - `DOT_GLYPHS`: ten 5×7 digits as **70 numbers** (one 5-bit row each) in a single array, not 10 arrays of 7.
 - `SEG_MASK`: ten 7-segment digits as **10 bit masks**.
 - `DUCK_BODY`: 12 points as 24 interleaved floats.
+- The snowman's two 24-point balls: **48 interleaved floats** each, built at configure time. As 24 point objects
+  each they cost about 1.6 KB more. They and the snowman's scratch arrays exist only while snowman mode is on.
 - `BOXES`: the one nested table, read only in `onLayout`.
 
 ### Preallocated, reused working arrays

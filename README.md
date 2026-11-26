@@ -46,6 +46,7 @@ On the watch (this face's settings in the system Watch Face menu), or in Garmin 
 - **Heart-rate label**: resting heart rate (`REST 52`, default) or the 4-hour max (`MAX 127`)
 - **Time font**: Classic (default), Bold, LCD (7-segment, drawn in code), Dot matrix (drawn in code) or Handwritten
 - **Rubber duck mode**: off (default) or on; every 2 in the hours and minutes becomes a yellow rubber duck
+- **Snowman mode**: off (default) or on; every 8 in the hours and minutes becomes a snowman in a top hat
 
 The colour options avoid the red, green and blue used by the colour rules, so warnings always stand out.
 

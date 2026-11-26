@@ -174,6 +174,14 @@ Moon labels: NEW, WAX CRES, 1ST QTR, WAX GIB, FULL, WAN GIB, LAST QTR, WAN CRES.
   accent), outlined in the text colour. The duck is as tall as the digits and no wider than the 2. It has a round
   head, a tall body and a thin neck only where the digits are taller than head plus body. In the LCD font it slants
   with the digits.
+- Snowman mode (added 2026-11-26; option S4, picked from previews rendered by `tools/preview/snowman.py`): Off
+  (default) or On, independent of rubber duck mode. When on, every 8 in the hours and minutes (nothing else) is drawn
+  as a snowman in the 8's own box: two balls in ice blue (0xAAFFFF), a top hat in the text colour with a red band
+  (0xFF0000), an orange carrot nose (0xFF5500), and two eyes and three buttons in the text colour. The balls, hat
+  and nose are outlined 2 px in the text colour; the band sits on two whole pixel rows so it stays red. The snowman, outline included, is as tall as the digits and no wider than the 8; a short
+  cell (Bold) first lowers the hat, then shrinks the head. In the LCD font it slants with the digits and its buttons
+  are 2 px dots. The red band is an explicit exception, by the owner, to keeping the colour-rule red out of the
+  settings' colours: it is part of the drawing, not a status cue.
 - Available on the watch (system Watch Face menu, via `getSettingsView`), in the simulator's settings editor, and in
   Garmin Connect for store installs.
 - Prefer on-device settings so they can be tested by sideloading. Supporting the fēnix 8 native watch face editor is a later step.

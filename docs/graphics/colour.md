@@ -18,6 +18,9 @@ project's rule is that every colour in the source must be one of the 64, and `Pa
 | Lowest heart-rate bar | `#0055FF` | <span style="display:inline-block;width:1.2em;height:1.2em;background:#0055FF"></span> |
 | Duck body (fixed) | `#FFFF00` | <span style="display:inline-block;width:1.2em;height:1.2em;background:#FFFF00;border:1px solid #999"></span> |
 | Duck beak (fixed) | `#FF5500` | <span style="display:inline-block;width:1.2em;height:1.2em;background:#FF5500"></span> |
+| Snowman snow (fixed) | `#AAFFFF` | <span style="display:inline-block;width:1.2em;height:1.2em;background:#AAFFFF;border:1px solid #999"></span> |
+| Snowman hat band (fixed) | `#FF0000` | <span style="display:inline-block;width:1.2em;height:1.2em;background:#FF0000"></span> |
+| Snowman nose (fixed) | `#FF5500` | <span style="display:inline-block;width:1.2em;height:1.2em;background:#FF5500"></span> |
 
 !!! tip "Two shades per signal"
     Each signal colour has a bright shade for **areas** (icons, bars) and a dark shade for **numbers**. Digits
@@ -87,6 +90,7 @@ smoother. Thin strokes at small sizes look blurred and grey. The face decides pe
 | Classic, Bold, Handwritten time digits | anti-aliased bitmap font | Large glyphs (41–47 px) benefit from smooth curves. |
 | Dot-matrix time | anti-aliased `fillCircle` | Round dots at about 6 px look like squares without it. |
 | Rubber duck | anti-aliased polygons and circles | Except in the LCD style, where the segments are hard-edged. |
+| Snowman | anti-aliased polygons and circles | Except in the LCD style. The red hat band sits on whole pixel rows, so it is never blended into the black hat. |
 | LCD time | hard edges | Matches real 7-segment displays. |
 | All small numbers and labels | hard-edged (threshold or 1-bit) fonts | 7–15 px text stays crisp and black. |
 

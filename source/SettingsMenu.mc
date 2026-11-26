@@ -9,7 +9,7 @@ class SettingsMenu extends WatchUi.Menu2 {
 
     //! Per setting: property key, title, option names.
     static const KEYS = [Settings.TEXT_COLOUR, Settings.ACCENT_COLOUR, Settings.HEART_RATE_LABEL,
-        Settings.TIME_FONT, Settings.RUBBER_DUCK] as Array<String>;
+        Settings.TIME_FONT, Settings.RUBBER_DUCK, Settings.SNOWMAN] as Array<String>;
 
     function initialize() {
         Menu2.initialize({:title => Rez.Strings.SettingsTitle});
@@ -22,7 +22,7 @@ class SettingsMenu extends WatchUi.Menu2 {
 
     static function title(setting as Number) as ResourceId {
         var titles = [Rez.Strings.TextColourTitle, Rez.Strings.AccentTitle, Rez.Strings.HeartRateLabelTitle,
-            Rez.Strings.TimeFontTitle, Rez.Strings.RubberDuckTitle] as Array<ResourceId>;
+            Rez.Strings.TimeFontTitle, Rez.Strings.RubberDuckTitle, Rez.Strings.SnowmanTitle] as Array<ResourceId>;
         return titles[setting];
     }
 

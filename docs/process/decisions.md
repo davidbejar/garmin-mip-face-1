@@ -15,6 +15,8 @@ spec or a commit message, and has a reason. This page collects them.
 | `REST` / `MAX` label in the text colour (2026-11-21) | Grey like the other small labels | It was too light to read on the watch. It now matches the week number, which uses the same font. |
 | Handwritten at 44 px, glyphs narrowed to 84 % (2026-11-21) | 35 px at full width | It looked short next to the other styles. Chosen from rendered options at 41, 44 and 47 px. |
 | Duck colours fixed (yellow, orange beak) | Beak in the accent colour | A magenta or amber beak no longer reads as a duck. |
+| Snowman mode, option S4 (2026-11-26) | Four other designs (scarf, bobble hat, plain, white snow) | Picked from rendered previews. Ice-blue snow (`#AAFFFF`) stands out from the white background the way the duck's yellow does. |
+| Red hat band on the snowman | A colour outside the colour-rule set | Owner's decision: the band is part of the drawing, not a status cue, so it is an accepted exception to keeping red, green and blue out of the colour options. |
 
 ## Engineering decisions
 
@@ -34,13 +36,15 @@ spec or a commit message, and has a reason. This page collects them.
 | Steps bar under the middle tile | Under the steps value in any column | The circle narrows at the bottom, so side columns would clip the bar. |
 | Settings stored as indexes | Stored colour values | Only valid MIP colours can ever be drawn. Lists can grow. |
 | Only the selected time font loaded | All three bitmap time fonts | Only one time-font atlas is resident at a time. |
+| Snowman outline 2 px | The duck's 1.3 px | On a nearly white body the outline is the shape's only edge; 1.3 px was too faint after colour snapping. |
+| Snowman balls stored as flat x, y lists | Arrays of point objects, like the duck | 24 point objects per ball cost about 1.6 KB more. |
 | LCD and dot matrix drawn in code | Bitmap fonts (for example DSEG, a 7-segment TTF) | No font resource to load, and exact control of slant, segment gaps and dot size. |
 | Steps icon redrawn as shoe prints | The mockup's 8 px prints | At real size the mockup's prints read as two dots. |
 | Sunrise and sunset icons redesigned | The mockup's icons | Chosen for legibility on the MIP screen: a solid half-sun, a horizon and a direction triangle. |
 
 ## Decisions that went through previews
 
-The time styles and the duck shape went through rounds of rendered options with IDs (fonts `A6`, `B4`, `C7`, `D2`;
-duck "option B"). The chosen parameters are recorded precisely: for example, for the 7-segment style, width 23,
+The time styles, the duck shape and the snowman went through rounds of rendered options with IDs (fonts `A6`, `B4`,
+`C7`, `D2`; duck "option B"; snowman "S4"). The chosen parameters are recorded precisely: for example, for the 7-segment style, width 23,
 stroke 5, slant 0.10, pitch 28, colon 12, hard edges, and for the dot matrix, 5.5 × 6.6 px pitch and 5.8 px dots.
 The code reproduces them exactly. See [Design preview renderer](../tooling/preview.md).

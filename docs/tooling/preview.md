@@ -49,6 +49,8 @@ Kalam narrowed to 84 % reaches 44 px digits within the same 127 px.
 | `ghost.py` | Dot-matrix variants with fractional pitch and supersampled round dots. |
 | `duck.py` | Rubber-duck designs in each of the five fonts, from shape functions in unit coordinates. |
 | `page.py`, `duck_page.py` | Self-contained HTML comparison pages: one card per option with an ID, the full face, a time switcher, and facts such as size compared with today, memory or "drawn in code", and licence. |
+| `snowman.py` | Snowman designs. It draws the time the way `TimeDisplay` does, from the shipped bitmap fonts, with the shipped duck, and checks itself against simulator screenshots (`snowman.py check`). Its fit check reports, per style, how far each snowman goes past the 8's ink box and whether it touches a neighbour. |
+| `snowman_page.py` | The snowman comparison page, with time, rubber duck and text-colour switches. |
 
 ## From preview to production
 
@@ -61,7 +63,9 @@ The workflow, recorded as a project skill so it can be repeated:
 4. **Publish a comparison page** and ask for feedback by option ID.
 5. **Iterate** on the picks.
 6. **Port exactly.** The chosen geometry stays in the scripts. `duck.py`'s `tall_neck()` and
-   `TimeDisplay.buildDuck()` use the same unit coordinates, so the watch reproduces what was approved.
+   `TimeDisplay.buildDuck()` use the same unit coordinates, and so do `snowman.py`'s `geometry()` and
+   `TimeDisplay.buildSnowman()`, so the watch reproduces what was approved. Adjustments found in the simulator (the
+   snowman's hat band on whole pixel rows, its 2 px LCD buttons) go back into the script.
 
 ## Documentation figures
 

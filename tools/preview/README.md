@@ -27,6 +27,8 @@ All write to `tools/preview/out/` (git-ignored).
 | `ghost.py` | Dot-matrix variants modelled on the GHOSTLINE reference (C5–C7). |
 | `duck.py` | Rubber-duck designs in the five agreed fonts. `tall_neck()` is the shape built in `source/TimeDisplay.mc`. |
 | `page.py`, `duck_page.py` | Build the comparison pages (`time-fonts.html`, `rubber-duck.html`) from `template.html` / `duck_template.html`. |
+| `snowman.py` | Snowman designs (every 8). Draws the time like `source/TimeDisplay.mc`, from the shipped bitmap fonts in `resources/fonts` (so Handwritten is the 1.0.1 version), with the shipped duck. `snowman.py check` compares it with the simulator screenshots. |
+| `snowman_page.py` | Builds `snowman.html` from `snowman_template.html`. |
 
 Run in order: `build.py`, `ghost.py`, `page.py`; `duck.py` and `duck_page.py`
 need only `build.py` (for the shared base image).

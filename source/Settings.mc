@@ -13,6 +13,7 @@ module Settings {
     const HEART_RATE_LABEL = "HeartRateLabel";
     const TIME_FONT = "TimeFont";
     const RUBBER_DUCK = "RubberDuck";
+    const SNOWMAN = "Snowman";
 
     //! Black (default), navy, dark purple.
     const TEXT_COLOURS = [0x000000, 0x000055, 0x550055] as Array<Number>;
@@ -50,6 +51,11 @@ module Settings {
     //! Rubber duck mode: every 2 in the hours and minutes becomes a duck. Off by default.
     function rubberDuck() as Boolean {
         return index(RUBBER_DUCK, 2) == 1;
+    }
+
+    //! Snowman mode: every 8 in the hours and minutes becomes a snowman. Off by default.
+    function snowman() as Boolean {
+        return index(SNOWMAN, 2) == 1;
     }
 
     //! Stored index for key, or 0 (the default) if missing or out of range.

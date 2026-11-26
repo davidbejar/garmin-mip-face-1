@@ -1,6 +1,6 @@
 # Settings
 
-The face has five settings, available in three places from a single definition: Garmin Connect on the phone, the
+The face has six settings, available in three places from a single definition: Garmin Connect on the phone, the
 simulator's settings editor, and a native menu on the watch.
 
 | Setting | Options (stored index) | Default |
@@ -10,6 +10,7 @@ simulator's settings editor, and a native menu on the watch.
 | Heart-rate label | Resting `REST` (0), 4-hour max `MAX` (1) | REST |
 | Time font | Classic (0), Bold (1), LCD (2), Dot matrix (3), Handwritten (4) | Classic |
 | Rubber duck mode | Off (0), On (1) | Off |
+| Snowman mode | Off (0), On (1) | Off |
 
 ## Storage: indexes, not values
 
@@ -23,6 +24,7 @@ Every setting is stored as a **number index** into an option list in code, not a
     <property id="HeartRateLabel" type="number">0</property>
     <property id="TimeFont" type="number">0</property>
     <property id="RubberDuck" type="number">0</property>
+    <property id="Snowman" type="number">0</property>
 </properties>
 ```
 
@@ -86,8 +88,8 @@ sequenceDiagram
     participant Time as TimeDisplay
     Src->>App: onSettingsChanged()
     App->>View: reloadSettings()
-    View->>View: loadSettings() (ink, accent, label, font, duck)
-    View->>Time: configure(null, style, duck, ...)
+    View->>View: loadSettings() (ink, accent, label, font, duck, snowman)
+    View->>Time: configure(null, style, duck, snowman, ...)
     Note over Time: load only the new font,<br/>rebuild polygons
     View->>View: invalidateCaches()
     App->>App: WatchUi.requestUpdate()
@@ -102,4 +104,4 @@ sets `_measured = false`, and the glyph advances are measured lazily on the next
 
 The colour options were chosen against the [colour rules](graphics/colour.md#user-colours-that-cannot-hide-a-warning).
 None of the text or accent options is red, green or blue, so a warning or a reached target is always visible. The
-time styles and the duck were picked from rendered previews (see [Time styles](graphics/time-styles.md)).
+time styles, the duck and the snowman were picked from rendered previews (see [Time styles](graphics/time-styles.md)).

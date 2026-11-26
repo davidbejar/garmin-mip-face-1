@@ -32,7 +32,7 @@
 | File | Lines | Kind | Contents |
 |------|------:|------|----------|
 | `InstrumentPanelView.mc` | 1,194 | class | Layout constants, `onLayout`, `onUpdate`, `onPartialUpdate`, refresh functions with change keys, draw functions, complications, debug hooks |
-| `TimeDisplay.mc` | 602 | class | Five time styles, 7-segment and dot-matrix geometry, duck construction, polygon offsetting |
+| `TimeDisplay.mc` | 841 | class | Five time styles, 7-segment and dot-matrix geometry, duck and snowman construction, polygon offsetting |
 | `Icons.mc` | 227 | module | Run-length icon data, `drawRuns`, bolt, moon terminator, battery |
 | `SettingsMenu.mc` | 90 | classes | `Menu2` settings, option list delegate |
 | `HeartRateGraph.mc` | 77 | class | Sensor-history bucketing into 24 bars |

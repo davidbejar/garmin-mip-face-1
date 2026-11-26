@@ -5,4 +5,5 @@
     <property id="HeartRateLabel" type="number">0</property>
     <property id="TimeFont" type="number">0</property>
     <property id="RubberDuck" type="number">0</property>
+    <property id="Snowman" type="number">0</property>
 </properties>

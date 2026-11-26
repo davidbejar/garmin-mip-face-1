@@ -20,7 +20,7 @@ class InstrumentPanelView extends WatchUi.WatchFace {
 
     // ---- Time (§2 rows 5-7) ----
 
-    // Hours and minutes: see TimeDisplay.mc (time-font setting, rubber duck mode).
+    // Hours and minutes: see TimeDisplay.mc (time-font setting, rubber duck and snowman modes).
     // Week number and seconds, 3 px right of the time.
     private const SIDE_GAP = 3.0;
     // Week number in the hard-edged label font (7 px capitals, owner's choice):
@@ -301,6 +301,7 @@ class InstrumentPanelView extends WatchUi.WatchFace {
     private var _heartRateLabel as Number = Settings.LABEL_REST;
     private var _timeFontStyle as Number = Settings.TIME_CLASSIC;
     private var _rubberDuck as Boolean = false;
+    private var _snowman as Boolean = false;
 
     // Colours resolved by the colour rules (§6) whenever a value changes.
     private var _batteryIconColour as Number = 0;   // icon and charge bar
@@ -337,7 +338,7 @@ class InstrumentPanelView extends WatchUi.WatchFace {
     function reloadSettings() as Void {
         loadSettings();
         if (_laidOut) {
-            _time.configure(null, _timeFontStyle, _rubberDuck, _sx, _sy, _antiAlias);
+            _time.configure(null, _timeFontStyle, _rubberDuck, _snowman, _sx, _sy, _antiAlias);
         }
         invalidateCaches();
     }
@@ -348,6 +349,7 @@ class InstrumentPanelView extends WatchUi.WatchFace {
         _heartRateLabel = Settings.heartRateLabel();
         _timeFontStyle = Settings.timeFont();
         _rubberDuck = Settings.rubberDuck();
+        _snowman = Settings.snowman();
     }
 
     function onLayout(dc as Dc) as Void {
@@ -367,7 +369,7 @@ class InstrumentPanelView extends WatchUi.WatchFace {
 
         // Time
         _antiAlias = dc has :setAntiAlias;
-        _time.configure(dc, _timeFontStyle, _rubberDuck, _sx, _sy, _antiAlias);
+        _time.configure(dc, _timeFontStyle, _rubberDuck, _snowman, _sx, _sy, _antiAlias);
         _laidOut = true;
         _weekTop = topForBaseline(WEEK_BASELINE, _weekFont);
         _secondsTop = topForBaseline(SECONDS_BASELINE, _num12Font);

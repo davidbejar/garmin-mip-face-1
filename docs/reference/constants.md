@@ -44,11 +44,11 @@ All geometry is in pixels on the 260 × 260 spec canvas and is scaled by `dc.get
 
 | Style | Digit height | Tracking | Other |
 |-------|-------------:|---------:|-------|
-| Classic | 47 | −1.25 | 2's ink box: x offset 1, width 25 |
-| Bold | 41 | −1.2 | 2's ink box: x offset 1, width 25 |
+| Classic | 47 | −1.25 | 2's ink box: x offset 1, width 25; 8's: x offset 2, width 24 |
+| Bold | 41 | −1.2 | 2's ink box: x offset 1, width 25; 8's: x offset 1, width 27 |
 | LCD | 47 | — | cell 23, stroke 5, gap 1, slant 0.10, pitch 28, colon 12 |
 | Dot matrix | 45.4 | — | pitch 5.5 × 6.6, dot 5.8, digit gap 0.5 columns, colon dot 3.6 |
-| Handwritten | 44 | 0 | glyphs narrowed to 83.8 %, 2's ink box width 27, duck inset 2 |
+| Handwritten | 44 | 0 | glyphs narrowed to 83.8 %, 2's ink box width 27, 8's: x offset 3, width 26, duck and snowman inset 2 |
 
 ## Duck (unit coordinates)
 
@@ -61,6 +61,23 @@ All geometry is in pixels on the 260 × 260 spec canvas and is scaled by `dc.get
 | Mitre limit | \(\cos\theta \ge 0.5\) (at most 2 × the offset) |
 | Beak outline | the beak scaled ×1.12 about its centroid |
 | Colours | body `#FFFF00`, beak `#FF5500` |
+
+## Snowman (unit coordinates)
+
+Same units as the duck, across the 8's ink box. \(R\) is the digit height over the width, \(m\) the outline in
+units.
+
+| Constant | Value |
+|----------|-------|
+| Outline | 2.0 px (balls, hat, nose) |
+| Head radius | 0.30, reduced in steps of 0.01 (to 0.24 at most) until the body is at least 0.85 × its width |
+| Hat height | 0.20 to 0.46 above the head |
+| Head overlap into the body | 0.10 |
+| Body | ellipse, half-width \(0.5 - m\), 24-point polygon |
+| Hat | crown 0.44 wide; brim the head's width + 0.10 each side; red band 2 whole pixel rows |
+| Nose | triangle pointing left, outline the nose scaled ×1.25 about its centroid |
+| Eyes, buttons | radius \(\max(0.06, 1.3/W)\); LCD buttons 2 px |
+| Colours | snow `#AAFFFF`, hat band `#FF0000`, nose `#FF5500`; hat, outline, eyes, buttons in the text colour |
 
 ## Moon
 

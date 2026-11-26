@@ -21,6 +21,7 @@
     <string id="TimeFontDots">Dot matrix</string>
     <string id="TimeFontHand">Handwritten</string>
     <string id="RubberDuckTitle">Rubber duck mode</string>
+    <string id="SnowmanTitle">Snowman mode</string>
     <string id="Off">Off</string>
     <string id="On">On</string>
 </strings>

@@ -41,8 +41,9 @@ use:
 | API | Result | How it is used |
 |-----|--------|----------------|
 | `Dc.setAntiAlias` | API 3.2.0, device listed | Guarded with `dc has :setAntiAlias` anyway |
-| `Dc.fillPolygon` | the docs give a **64-point limit** | Largest polygon is the 12-point duck body |
-| `Dc.fillCircle`, `Dc.drawLine` | available | Dot matrix, duck, wing |
+| `Dc.fillPolygon` | the docs give a **64-point limit** | Largest polygon is the 24-point snowman ball |
+| `Dc.fillCircle`, `Dc.drawLine` | available | Dot matrix, duck, wing, snowman head, eyes and buttons |
+| `Math.floor` | API 1.3.0, already used by `MoonPhase` | Snaps the snowman's hat band to whole pixel rows |
 | `Complications` types `BODY_BATTERY`, `SUNRISE`, `SUNSET`, `HEART_RATE` | available | All four live fields |
 | `ActivityMonitor.Info.distance` | unit is **centimetres** | Converted to tenths of km or mi |
 | `System.Stats.solarIntensity` | `null` without solar, **negative when not charging** | Shown as `0%` |

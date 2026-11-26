@@ -138,9 +138,9 @@ It is called only inside a key check, so `getTextWidthInPixels` runs once per va
 Monkey C has no stack-allocated arrays: every `[x, y]` literal is a heap object. The drawing code avoids them like
 this:
 
-- **Polygons** (the bolt, the 7-segment segments, the duck) are drawn by copying precomputed template points plus an
-  offset into **scratch arrays** allocated once (`_boltPoints`, `_p4`, `_p5`, `_p6`, `_p12`), then calling
-  `fillPolygon` on the scratch array.
+- **Polygons** (the bolt, the 7-segment segments, the duck, the snowman) are drawn by copying precomputed template
+  points plus an offset into **scratch arrays** allocated once (`_boltPoints`, `_p4`, `_p5`, `_p6`, `_p12`, and
+  `_p3` and `_pBall` while snowman mode is on), then calling `fillPolygon` on the scratch array.
 - **Seconds** are drawn as two single-digit `drawText` calls with a measured advance (`_secondsAdvance[tens]`), not by
   formatting `"%02d"`, which would allocate a string every second.
 - **The month name** is stored as a `Char` array with precomputed x positions. Each letter is drawn individually so

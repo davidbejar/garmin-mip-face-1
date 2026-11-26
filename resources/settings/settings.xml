@@ -36,4 +36,10 @@
             <listEntry value="1">@Strings.On</listEntry>
         </settingConfig>
     </setting>
+    <setting propertyKey="@Properties.Snowman" title="@Strings.SnowmanTitle">
+        <settingConfig type="list">
+            <listEntry value="0">@Strings.Off</listEntry>
+            <listEntry value="1">@Strings.On</listEntry>
+        </settingConfig>
+    </setting>
 </settings>

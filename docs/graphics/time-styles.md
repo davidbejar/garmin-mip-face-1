@@ -1,7 +1,7 @@
-# Time styles and the rubber duck
+# Time styles, the rubber duck and the snowman
 
 `TimeDisplay` draws the hours and minutes in one of five styles, with an optional **rubber duck mode** that replaces
-every digit 2 with a small yellow duck. Three styles are bitmap fonts. Two are geometry generated at runtime from
+every digit 2 with a small yellow duck, and an optional **snowman mode** that replaces every 8 with a snowman. Three styles are bitmap fonts. Two are geometry generated at runtime from
 compact tables. All five fit the exact box of the default time, so nothing else on the face moves when the style
 changes.
 
@@ -29,6 +29,17 @@ changes.
 </div>
 
 *Captured from the Connect IQ simulator at 12:25 with the mockup data.*
+
+<div class="screens" markdown>
+<figure markdown>
+![Classic with ducks and a snowman](../assets/screens/snowman-classic-duck.png)
+<figcaption>Classic + ducks + snowman, 22:28</figcaption>
+</figure>
+<figure markdown>
+![LCD with snowmen](../assets/screens/snowman-lcd.png)
+<figcaption>LCD + snowmen, 18:08</figcaption>
+</figure>
+</div>
 
 ## The fitting contract
 
@@ -231,10 +242,53 @@ The duck's yellow (`#FFFF00`) and beak orange (`#FF5500`) are **fixed**, not tie
 beak would no longer read as a duck. Only the outline, eye and wing follow the text colour, so the duck still matches
 a navy or purple face.
 
+## The snowman
+
+With snowman mode on, every **8** in the hours and minutes (nothing else) is drawn as a snowman: two ice-blue balls, a
+top hat in the text colour with a red band, an orange carrot nose, and eyes and buttons in the text colour. It is a
+separate setting from the duck, so 22:28 can show three ducks and a snowman. Like the duck, it takes the 8's exact
+place: as tall as the digits (outline included), no wider than the 8's ink box (`EIGHT_XOFF`, `EIGHT_W`, with the
+duck's insets), and slanted in the LCD style.
+
+### Fitting a fixed design into five cells
+
+The cells differ: Classic and LCD are tall and narrow (\(R \approx 2\)), Bold is short and wide
+(\(R \approx 1.6\)). `buildSnowman()` works in the duck's unit coordinates and solves for the sizes:
+
+1. The body is an ellipse as wide as the cell minus the outline.
+2. The hat takes what is left above body and head, between 0.20 and 0.46 units.
+3. If the body would come out flatter than 0.85 of its width, the head shrinks in steps of 0.01 (not below 0.24)
+   and the hat is solved again.
+
+The eyes are placed clear of the brim's outline and the nose just under them, so neither disappears under the hat
+in a short cell.
+
+### Drawing
+
+Back to front, each part outlined before it is filled, so the head's outline marks the join with the body:
+
+1. Body: grown ellipse in the text colour, then the ice-blue ellipse (24-point polygons).
+2. Head: two `fillCircle` calls.
+3. Hat: crown and brim, grown by the outline, in the text colour; then the red band.
+4. Nose: a triangle scaled ×1.25 about its centroid in the text colour, then the orange triangle.
+5. Eyes and three buttons in the text colour.
+
+The outline is **2 px**, not the duck's 1.3 px. The duck's yellow stands out from the white background on its own;
+ice blue barely does, so the outline carries the shape.
+
+Two details came from the simulator, not the preview. The red band is under 2 px tall, and anti-aliasing on
+fractional rows blended it into the black hat as a dark line, so it is snapped to two whole pixel rows. In the LCD
+style, which has no anti-aliasing, 1.5 px buttons shrank to specks, so they are 2 px there; the eyes stay small, as
+at 2 px they run into the brim.
+
+The snowman's colours are fixed. The red band uses the colour-rule red (`#FF0000`), an exception the owner chose: it
+is part of the drawing, not a status cue, and it sits far from the fields the rules colour.
+
 ## How the styles were chosen
 
 Before any Monkey C was written, candidate fonts and duck shapes were rendered by the
 [preview renderer](../tooling/preview.md) onto a real simulator screenshot at 260 px in the 64-colour palette, and
 the owner picked from comparison pages. The chosen geometry was kept in the Python scripts (`duck.py`'s `tall_neck()`
-matches `buildDuck()`), so the port reproduces what was approved. A thick-necked variant was rejected in favour of a
+matches `buildDuck()`, `snowman.py`'s `geometry()` matches `buildSnowman()`), so the port reproduces what was approved.
+The snowman was picked from five designs (S1 to S5) rendered in every style, with and without ducks. A thick-necked variant was rejected in favour of a
 round head on a taller body.
