@@ -93,7 +93,8 @@ One value of \(\varphi\) drives the percent, the icon and the label, so the thre
 fractions of a degree well enough. Each daily rate is therefore split into whole degrees and the rest. The whole-degree
 part times the whole days is exact integer maths, reduced modulo 360. Only the small remainder (for example 0.19074912
 × days) and the fraction of the current day are float products. Everything is `Number` and `Float`, so the function
-allocates nothing, even though it runs once a minute from `onUpdate()`.
+allocates nothing, even though it runs once a minute from `onUpdate()`. A unit test checks that `Math.sin` and
+`Math.floor` return `Float` for `Float` input, not a heap-allocated `Double`.
 
 **Accuracy.** `tools/moon_check.py` ports both the old and the new method to Python (the new one in 32-bit floats,
 exactly as the watch runs it) and compares them with the PyEphem ephemeris:

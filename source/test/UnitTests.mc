@@ -1,5 +1,6 @@
 import Toybox.Complications;
 import Toybox.Lang;
+import Toybox.Math;
 import Toybox.Test;
 
 //! Unit tests (Run No Evil). Built only with `./build.sh test` (monkeyc
@@ -227,6 +228,19 @@ module UnitTests {
             }
         }
         return ok;
+    }
+
+    //! MoonPhase.phase() runs from onUpdate(), so it must stay in Float
+    //! (a Double would be a heap object). Math.sin and Math.floor are
+    //! documented as returning Decimal/Numeric; check they keep Float.
+    (:test)
+    function moonMathStaysFloat(logger as Logger) as Boolean {
+        Test.assert(Math.sin(0.5) instanceof Lang.Float);
+        Test.assert(Math.floor(1.5) instanceof Lang.Float);
+        var elongation = 12.5 + 6.289 * Math.sin(0.5);
+        Test.assert(elongation instanceof Lang.Float);
+        Test.assert(MoonPhase.angle(297.8501921, 12, 0.19074912, 9800, 0.5) instanceof Lang.Float);
+        return true;
     }
 
     (:test)

@@ -7,7 +7,7 @@
 | `manifest.xml` | App ID, type `watchface`, entry class, the single product `fenix8solar47mm`, `minApiLevel` 4.2.1, three permissions, language. |
 | `monkey.jungle` | Build configuration: `project.manifest = manifest.xml`. |
 | `resources/` | Fonts (`.fnt` + `.png`), settings (`properties.xml`, `settings.xml`), strings, the launcher icon (SVG). |
-| `source/` | 13 Monkey C files, plus the unit tests in `source/test/`. |
+| `source/` | 14 Monkey C files, plus the unit tests in `source/test/`. |
 | `build.sh` | Wrapper around the SDK's `monkeyc` and `monkeydo`. |
 
 ## `build.sh`

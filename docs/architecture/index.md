@@ -25,10 +25,12 @@ classDiagram
         onComplicationChanged(id)
         reloadSettings()
         disablePartialUpdates()
+        pressTarget(x, y)
     }
     class InstrumentPanelDelegate {
         <<WatchFaceDelegate>>
         onPowerBudgetExceeded(info)
+        onPress(clickEvent)
     }
     class TimeDisplay {
         configure(dc, style, duck, snowman, sx, sy, aa)
@@ -70,7 +72,8 @@ classDiagram
     InstrumentPanelApp --> InstrumentPanelView : creates
     InstrumentPanelApp --> InstrumentPanelDelegate : creates
     InstrumentPanelApp --> SettingsMenu : on-watch settings
-    InstrumentPanelDelegate --> InstrumentPanelView : disablePartialUpdates()
+    InstrumentPanelDelegate --> InstrumentPanelView : disablePartialUpdates(), pressTarget(x, y)
+    InstrumentPanelView ..> LongPress
     InstrumentPanelView *-- TimeDisplay
     InstrumentPanelView *-- HeartRateGraph
     InstrumentPanelView ..> Icons
