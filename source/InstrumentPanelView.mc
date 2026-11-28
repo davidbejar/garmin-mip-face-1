@@ -59,6 +59,7 @@ class InstrumentPanelView extends WatchUi.WatchFace {
     private const BOX_MOON = 0;
     private const BOX_BODY_BATTERY = 1;
     private const BOX_SIDE = 2;
+    private const BOX_HEART = 3;
     private const OUTLINE_WIDTH = 2.0;
 
     // Box contents, measured from the mockup. Each icon + value row is centred
@@ -183,6 +184,7 @@ class InstrumentPanelView extends WatchUi.WatchFace {
     private var _dateLine2MaxWidth as Number = 0;
 
     private var _boxes as Array<Array<Number>> = [] as Array<Array<Number>>;
+    private var _dateRect as Array<Number> = [] as Array<Number>;   // long-press hit area
     private var _outlineWidth as Number = 2;
     private var _boxValueTop as Number = 0;          // moon percent
     private var _bodyBatteryValueTop as Number = 0;  // Body Battery value
@@ -393,6 +395,7 @@ class InstrumentPanelView extends WatchUi.WatchFace {
         _dateW = scaleX(DATE_X + DATE_W) - _dateX;
         _dateH = scaleY(DATE_Y + DATE_H) - _dateY;
         _dateRadius = scaleX(DATE_RADIUS);
+        _dateRect = [_dateX, _dateY, _dateW, _dateH];
         _dateCentreX = (DATE_X + DATE_W / 2) * _sx;
         _dateLine1Top = topForBaseline(DATE_LINE1_BASELINE, _cap13Font);
         _dateLine2Top = topForBaseline(DATE_LINE2_BASELINE, _monthFont);
@@ -501,6 +504,14 @@ class InstrumentPanelView extends WatchUi.WatchFace {
     }
 
     //! Called by the delegate when partial updates exceed the power budget.
+    //! The complication a long press at (x, y) opens, or null (§12).
+    function pressTarget(x as Number, y as Number) as Complications.Type? {
+        if (_boxes.size() == 0) {
+            return null;    // not laid out yet
+        }
+        return LongPress.target(x, y, _boxes[BOX_HEART], _dateRect, _boxes[BOX_SIDE]);
+    }
+
     function disablePartialUpdates() as Void {
         _partialUpdates = false;
         WatchUi.requestUpdate();

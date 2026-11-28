@@ -20,6 +20,9 @@ It is designed for the 260 × 260 px always-on MIP (memory-in-pixel) screen and 
 
 Every field shows a fallback (`--`, `--:--`) when its data is missing.
 
+**Long press** (touch and hold) on a box opens the matching watch screen: the heart-rate box opens heart rate, the date
+block opens the calendar, and the side panel opens battery.
+
 ### Colour rules
 
 Fields change colour to flag something worth noticing:

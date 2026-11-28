@@ -1,3 +1,4 @@
+import Toybox.Complications;
 import Toybox.Lang;
 import Toybox.Test;
 
@@ -185,6 +186,43 @@ module UnitTests {
             if (hours.abs() > 1.0 || label != (target * 8).toNumber()
                     || (percent - expectedPercent).abs() > 1) {
                 logger.error("outside tolerance");
+                ok = false;
+            }
+        }
+        return ok;
+    }
+
+    //! Long-press hit areas at the 260 px spec scale (design/spec.md §2):
+    //! heart-rate box 28,154 204x44; date block 98,37 64x40; side panel
+    //! 176,84 68x62. Exactly the drawn boxes: the gaps between them do nothing.
+    (:test)
+    function longPressTargets(logger as Logger) as Boolean {
+        var heart = [28, 154, 204, 44, 8] as Array<Number>;
+        var date = [98, 37, 64, 40] as Array<Number>;
+        var side = [176, 84, 68, 62, 8] as Array<Number>;
+        var hr = Complications.COMPLICATION_TYPE_HEART_RATE;
+        var cal = Complications.COMPLICATION_TYPE_CALENDAR_EVENTS;
+        var bat = Complications.COMPLICATION_TYPE_BATTERY;
+        // x, y, expected (-1 = nothing)
+        var cases = [
+            28, 154, hr,    231, 197, hr,    130, 175, hr,     // heart-rate box corners and middle
+            27, 170, -1,    232, 170, -1,    130, 153, -1,    130, 198, -1,
+            98, 37, cal,    161, 76, cal,    130, 55, cal,     // date block
+            97, 55, -1,     162, 55, -1,     130, 36, -1,     130, 77, -1,
+            95, 55, -1,     164, 55, -1,                       // 4 px gaps to moon and Body Battery
+            176, 84, bat,   243, 145, bat,   210, 115, bat,    // side panel
+            175, 115, -1,   244, 115, -1,    210, 83, -1,     210, 146, -1,
+            210, 150, -1,                                      // gap between side panel and heart box
+            60, 55, -1,     190, 55, -1,                       // moon and Body Battery boxes
+            70, 115, -1,    130, 220, -1,    130, 20, -1       // time, tiles, sun times
+        ] as Array<Number>;
+        var ok = true;
+        for (var i = 0; i < cases.size(); i += 3) {
+            var got = LongPress.target(cases[i], cases[i + 1], heart, date, side);
+            var expected = cases[i + 2];
+            var gotNumber = (got == null) ? -1 : got as Number;
+            if (gotNumber != expected) {
+                logger.error(Lang.format("($1$, $2$): target $3$, expected $4$", [cases[i], cases[i + 1], gotNumber, expected]));
                 ok = false;
             }
         }

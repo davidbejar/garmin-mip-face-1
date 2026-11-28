@@ -48,5 +48,9 @@ From `design/spec.md` §11, as achieved:
 - **`onPowerBudgetExceeded`** is raised only by the real device's budget accounting. The fallback was checked in the
   simulator, but the trigger can only be observed on a watch.
 - **The on-watch settings menu** can't be opened from the simulator's watch-face settings. It needs a device check.
+- **Long press** was checked in the simulator by sending a held mouse press to each box. The heart-rate box, date
+  block and side panel open "Heart Rate", "Next Event Time" and "Battery", and the gaps between boxes do nothing. What
+  each screen is on the watch is up to the firmware, and so is whether long press works in low power. Both need a
+  device check.
 - **Sensor history depth** depends on the device. The graph's window-shrinking logic covers the case where it is
   short.

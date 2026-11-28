@@ -199,3 +199,29 @@ sunset are computed from location instead of read from complications.
 - [ ] Nothing is clipped by the round edge.
 - [ ] Low power hides the seconds and redraws once a minute.
 - [ ] Builds for `fenix8solar47mm` with no warnings. (Confirm the exact device ID in `manifest.xml`.)
+
+## 12. Long press
+
+Added 2026-11-28 for 1.2.0, decided by the owner on 2026-11-26 and 2026-11-28.
+
+Touch and hold on the face opens the matching watch screen. There are exactly three targets:
+
+| Area | Hit area (260 px spec) | Opens |
+|------|------------------------|-------|
+| Heart-rate box | 28, 154, 204 × 44 | Complication `HEART_RATE` |
+| Date block | 98, 37, 64 × 40 | Complication `CALENDAR_EVENTS` |
+| Side panel | 176, 84, 68 × 62 | Complication `BATTERY` |
+
+- **Hit area:** exactly the drawn box, as its full rectangle, rounded corners included. There is no margin, and the
+  4 px gaps between boxes do nothing.
+- **Everywhere else:** the press isn't handled (`onPress` returns false), as before 1.2.0.
+- **Setting:** none; long press is always on.
+- **APIs:** `WatchFaceDelegate.onPress` (API 4.2.0), `ClickEvent.getCoordinates`, and `Complications.exitTo` with
+  `new Complications.Id(type)` (API 4.2.0). All are confirmed for the fēnix 8 Solar 47mm. `exitTo` throws
+  `InvalidValueException` when no app is associated with the complication. The face catches it and returns false.
+- **What each screen is** depends on the watch firmware. In the simulator they are "Heart Rate", "Next Event Time"
+  and "Battery".
+- **Still to check on the watch:**
+  - the real screens;
+  - long press in low power;
+  - with touch turned off in the watch settings, nothing should happen.
