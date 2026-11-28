@@ -10,6 +10,7 @@ offline checks, and human review against mockups.
 | Layer | What it catches | How |
 |-------|-----------------|-----|
 | Compiler with type checking and `-w` | Type errors, nullability mistakes, unused or unreachable code | Every change. A build with a warning doesn't count. |
+| Unit tests | Regressions in the calendar, colour-rule and moon maths | `./build.sh test` (Run No Evil, in the simulator) |
 | API verification | Calls that don't exist or aren't supported on the device | `tools/ciq_api.py` before any new Toybox call |
 | Exhaustive layout checks | A time style that overflows at some minute | All 1,440 times rendered per style in the preview tooling |
 | Deterministic fixture | Formatting, layout and colour-rule regressions | `Demo.STATE` 1–3 feeds the mockup values through the real code |

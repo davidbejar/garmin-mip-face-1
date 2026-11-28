@@ -3,6 +3,7 @@
 # Usage: ./build.sh            debug build: bin/WatchFace.prg (memory logging, Demo module)
 #        ./build.sh run        debug build, then load into a running simulator
 #        ./build.sh release    release build (-r): bin/WatchFace-release.prg, debug code stripped
+#        ./build.sh test       unit-test build (bin/WatchFace-test.prg), run in a running simulator
 # The store package (.iq) is built by store/package.sh (local only).
 set -euo pipefail
 cd "$(dirname "$0")"
@@ -19,6 +20,12 @@ mkdir -p bin
 if [[ "${1:-}" == "release" ]]; then
     "$SDK_BIN/monkeyc" -f monkey.jungle -d "$DEVICE" -o bin/WatchFace-release.prg -y "$GARMIN_DEV_KEY" -w -r
     exit 0
+fi
+if [[ "${1:-}" == "test" ]]; then
+    "$SDK_BIN/monkeyc" -f monkey.jungle -d "$DEVICE" -o bin/WatchFace-test.prg -y "$GARMIN_DEV_KEY" -w --unit-test
+    # monkeydo exits 0 even when tests fail, so check the summary line.
+    "$SDK_BIN/monkeydo" bin/WatchFace-test.prg "$DEVICE" -t | tee bin/test-output.txt
+    grep -q '^PASSED' bin/test-output.txt
 fi
 "$SDK_BIN/monkeyc" -f monkey.jungle -d "$DEVICE" -o bin/WatchFace.prg -y "$GARMIN_DEV_KEY" -w
 

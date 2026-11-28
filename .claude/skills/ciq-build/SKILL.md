@@ -13,6 +13,7 @@ Target: fēnix 8 Solar 47mm (`fenix8solar47mm`, from `manifest.xml`).
 ./build.sh          # bin/WatchFace.prg, with -w (warnings on)
 ./build.sh run      # build, then load into a running simulator
 ./build.sh release  # release build (-r, debug code stripped): bin/WatchFace-release.prg
+./build.sh test     # unit tests (source/test/), needs the simulator running; exits non-zero on any failure
 store/package.sh    # signed store package store/InstrumentPanel.iq (local only, refuses demo values)
 ```
 
@@ -85,7 +86,7 @@ Always restore `STATE = 0` and `TIME = -1` before committing.
 
 ## Before calling a milestone done
 
-1. The build is warning-free.
+1. The build is warning-free, and `./build.sh test` passes.
 2. The simulator runs with no errors in the log.
 3. Memory is reported.
 4. Stop and let the owner check the simulator. Commit only after they say it
