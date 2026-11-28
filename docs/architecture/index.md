@@ -94,7 +94,7 @@ classDiagram
 | `Icons` | module | Run-length pixel icons, the bolt polygon, the procedural moon and battery. No allocation. |
 | `ColourRules` | module | Thresholds and the bar-colouring rule for the heart-rate graph, written into a caller-owned array. |
 | `DateUtil` | module | ISO 8601 week numbers, day-of-year, leap years, weekday of 31 December. |
-| `MoonPhase` | module | Phase from a reference new moon and the mean synodic month, percent lit, eight-step label. |
+| `MoonPhase` | module | Phase from the Moon's elongation (mean elongation plus six periodic terms), percent lit, eight-step label. |
 | `Palette` / `Settings` | modules | The fixed MIP colours, and typed access to stored settings with validation. |
 | `Demo` | module, `(:debug)` | Mockup values and a fixed time for screenshot comparison. Excluded from release builds. |
 

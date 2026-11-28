@@ -122,7 +122,7 @@ API names marked (check) are from memory. Confirm each against the Connect IQ AP
 | Date | `Time.Gregorian.info()` (check) | "MON 16" / "NOVEMBER" | n/a |
 | Week number | computed: ISO 8601 week | "WK 47" | n/a |
 | Sunrise, sunset | Complications `SUNRISE` and `SUNSET`, or `Weather.getSunrise` / `getSunset` with last known position (check) | HH:MM | "--:--" |
-| Moon phase | computed from the date (synodic month 29.53 days) | percent lit + label | n/a |
+| Moon phase | computed from the date: the Moon's elongation from its mean elongation plus the six largest periodic terms (Meeus ch. 48), within about an hour (1.2.0; was the mean synodic month, up to a day off) | percent lit + label | n/a |
 | Body Battery | Complication `BODY_BATTERY`, or latest sample from `SensorHistory.getBodyBatteryHistory` | 0–100 | "--" |
 | Battery days | `System.getSystemStats().batteryInDays` | whole days + "d" | fall back to `battery` percent + "%" |
 | Battery bar | `System.getSystemStats().battery` | fill = percent / 100 | empty bar |

@@ -64,18 +64,46 @@ checked in the simulator.
 
 ## Moon phase
 
-### Phase from a reference new moon
+### Phase from the Moon's elongation
 
-The phase is computed from the **mean synodic month** (29.530588 days) counted from a known new moon, 6 January 2000
-18:14 UTC:
+The phase is the Moon's **elongation** from the Sun (the difference in their ecliptic longitudes) as a fraction of a
+full circle: 0 is new, 0.25 is first quarter, 0.5 is full and 0.75 is last quarter.
+
+It starts from three mean angles, each linear in the days \(t\) since J2000.0 (2000-01-01 12:00 UTC):
+
+| Angle | At J2000 | Degrees per day |
+|-------|----------|-----------------|
+| \(D\), the Moon's mean elongation | 297.8501921° | 12.19074912 |
+| \(M\), the Sun's mean anomaly | 357.5291092° | 0.98560028 |
+| \(M'\), the Moon's mean anomaly | 134.9633964° | 13.06499295 |
+
+and adds the six largest periodic terms (Meeus, *Astronomical Algorithms*, chapter 48):
 
 \[
-\varphi = \operatorname{frac}\!\left(\frac{t - t_0}{86400 \times 29.530588}\right) \in [0, 1)
+E = D + 6.289 \sin M' - 2.100 \sin M + 1.274 \sin(2D - M') + 0.658 \sin 2D + 0.214 \sin 2M' + 0.110 \sin D
 \]
 
-where 0 is new, 0.25 is first quarter, 0.5 is full and 0.75 is last quarter. The real lunation varies by several hours
-around the mean, so this is accurate to within about a day. That is enough for a whole percent and an eight-step
-label.
+\[
+\varphi = \operatorname{frac}\!\left(\frac{E}{360°}\right) \in [0, 1)
+\]
+
+One value of \(\varphi\) drives the percent, the icon and the label, so the three always agree.
+
+**Precision on a 32-bit float.** By 2037, \(D\) has grown to about 165,000°, where a 32-bit float can't hold
+fractions of a degree well enough. Each daily rate is therefore split into whole degrees and the rest. The whole-degree
+part times the whole days is exact integer maths, reduced modulo 360. Only the small remainder (for example 0.19074912
+× days) and the fraction of the current day are float products. Everything is `Number` and `Float`, so the function
+allocates nothing, even though it runs once a minute from `onUpdate()`.
+
+**Accuracy.** `tools/moon_check.py` ports both the old and the new method to Python (the new one in 32-bit floats,
+exactly as the watch runs it) and compares them with the PyEphem ephemeris:
+
+| Method | Principal phases 2000–2037, worst timing error | Percent lit, worst error |
+|--------|-----------------------------------------------|--------------------------|
+| Mean synodic month (up to 1.1.0) | 23.1 h | 10.4 points |
+| Elongation with six terms (1.2.0) | 0.82 h | 0.7 points |
+
+The unit tests check twelve true phase instants from PyEphem, including 2001 and 2037, to within an hour.
 
 ### Percent lit
 

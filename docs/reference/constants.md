@@ -83,8 +83,11 @@ units.
 
 | Constant | Value |
 |----------|-------|
-| Synodic month | 29.530588 days |
-| Reference new moon | 947182440 (2000-01-06 18:14 UTC) |
+| Epoch | J2000.0, 946728000 (2000-01-01 12:00 UTC) |
+| \(D\) (mean elongation) | 297.8501921° + 12.19074912° per day |
+| \(M\) (Sun's mean anomaly) | 357.5291092° + 0.98560028° per day |
+| \(M'\) (Moon's mean anomaly) | 134.9633964° + 13.06499295° per day |
+| Periodic terms | 6.289 sin M′ − 2.100 sin M + 1.274 sin(2D − M′) + 0.658 sin 2D + 0.214 sin 2M′ + 0.110 sin D |
 | Labels | `round(8φ) mod 8` |
 
 ## Units

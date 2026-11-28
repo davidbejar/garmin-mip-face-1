@@ -145,6 +145,52 @@ module UnitTests {
                          [ACCENT, ACCENT, ACCENT] as Array<Number>);
     }
 
+    //! True principal phases from PyEphem (tools/moon_check.py): Unix
+    //! seconds and the phase (0 new, 0.25 first quarter, 0.5 full, 0.75 last
+    //! quarter). Includes 2001 and 2037 to check Float precision far from J2000.
+    const MOON_CASES = [
+        1793564902, 0.75,   // 2026-11-01 20:28 UTC
+        1794207723, 0.0,    // 2026-11-09 07:02
+        1794916065, 0.25,   // 2026-11-17 11:47
+        1795532009, 0.5,    // 2026-11-24 14:53
+        1796105315, 0.75,   // 2026-12-01 06:08
+        1796777507, 0.0,    // 2026-12-09 00:51
+        1797486156, 0.25,   // 2026-12-17 05:42
+        1798075689, 0.5,    // 2026-12-24 01:28
+        2127854930, 0.75,   // 2037-06-05 22:48
+        2128525800, 0.0,    // 2037-06-13 17:10
+        978474694, 0.25,    // 2001-01-02 22:31
+        979071865, 0.5      // 2001-01-09 20:24
+    ] as Array<Numeric>;
+
+    //! Each computed phase must be within an hour of the true instant, and
+    //! the label and percent must match the principal phase.
+    (:test)
+    function moonPhaseWithinAnHour(logger as Logger) as Boolean {
+        var ok = true;
+        var hoursPerCycle = 29.530588 * 24;
+        for (var i = 0; i < MOON_CASES.size(); i += 2) {
+            var unix = MOON_CASES[i] as Number;
+            var target = MOON_CASES[i + 1] as Float;
+            var p = MoonPhase.phase(unix);
+            var diff = p - target;
+            if (diff > 0.5) { diff -= 1; }
+            if (diff < -0.5) { diff += 1; }
+            var hours = diff * hoursPerCycle;
+            var label = MoonPhase.label(p);
+            var percent = MoonPhase.percentLit(p);
+            var expectedPercent = (target == 0.0) ? 0 : (target == 0.5 ? 100 : 50);
+            logger.debug(Lang.format("$1$: phase $2$, $3$ h, $4$%, $5$",
+                [unix, p.format("%.4f"), hours.format("%+.2f"), percent, MoonPhase.LABELS[label]]));
+            if (hours.abs() > 1.0 || label != (target * 8).toNumber()
+                    || (percent - expectedPercent).abs() > 1) {
+                logger.error("outside tolerance");
+                ok = false;
+            }
+        }
+        return ok;
+    }
+
     (:test)
     function moonPercentAndLabels(logger as Logger) as Boolean {
         Test.assertEqual(MoonPhase.percentLit(0.0), 0);

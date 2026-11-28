@@ -6,7 +6,7 @@
 .
 ├── manifest.xml                 app id, watchface type, product, permissions, minApiLevel
 ├── monkey.jungle                build configuration
-├── build.sh                     debug / run / release builds (key path from .env)
+├── build.sh                     debug / run / release / test builds (key path from .env)
 ├── mkdocs.yml                   this documentation site
 ├── design/
 │   ├── spec.md                  the design spec: coordinates, type, colours, rules, data, power
@@ -20,6 +20,7 @@
 ├── tools/
 │   ├── make_fonts.py            TTF → bitmap font generator
 │   ├── ciq_api.py               local SDK-docs API checker
+│   ├── moon_check.py            moon-phase accuracy against the PyEphem ephemeris
 │   ├── fonts/                   source TTFs and licences
 │   ├── preview/                 design preview renderer and comparison pages
 │   └── docs/make_assets.py      figures for this site, derived from the source
@@ -38,7 +39,7 @@
 | `HeartRateGraph.mc` | 77 | class | Sensor-history bucketing into 24 bars |
 | `Settings.mc` | 70 | module | Property keys, option tables, validated reads |
 | `DateUtil.mc` | 56 | module | ISO weeks, leap years, day of year, weekday of 31 December |
-| `MoonPhase.mc` | 40 | module | Phase, percent lit, label |
+| `MoonPhase.mc` | 74 | module | Phase from the elongation, percent lit, label |
 | `Demo.mc` | 35 | module, debug | Mockup values, pinned time |
 | `InstrumentPanelApp.mc` | 32 | class | App entry, settings view, settings-changed hook |
 | `ColourRules.mc` | 29 | module | Thresholds and the graph-bar colouring rule |
