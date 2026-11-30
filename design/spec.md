@@ -221,7 +221,5 @@ Touch and hold on the face opens the matching watch screen. There are exactly th
   `InvalidValueException` when no app is associated with the complication. The face catches it and returns false.
 - **What each screen is** depends on the watch firmware. In the simulator they are "Heart Rate", "Next Event Time"
   and "Battery".
-- **Still to check on the watch:**
-  - the real screens;
-  - long press in low power;
-  - with touch turned off in the watch settings, nothing should happen.
+- **Checked on the watch** by the owner on 2026-11-30 with the 1.2.0 store release: the real screens, long press
+  in low power, and with touch turned off in the watch settings. All work as intended.
